@@ -1,0 +1,50 @@
+## Archivos de Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Archivos de compilación
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+[Tt]emp/
+
+## Dependencias
+packages/
+*.nupkg
+*.snupkg
+
+# Mantener el archivo packages.config
+!packages/*/packages.config
+
+## Publicaciones y artefactos
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Configuración de IIS
+.vscode/
+*.vspscc
+*.vssscc
+*.dbmdl
+*.bak
+*.ldf
+*.mdf
+
+## Archivos de configuración sensibles
+appsettings.*.json
+secrets.json
+
+## Archivos generados por usuario
+*.swp
+*.tmp
+*.temp
+*.log
+
+## Archivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
