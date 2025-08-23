@@ -18,30 +18,58 @@ namespace EvaluacionGRestaurante.Controllers
             _context = context;
         }
 
+        // Vista principal
         public async Task<IActionResult> Index()
         {
-            var usuarios = await _context.Usuarios.ToListAsync();
+            var usuarios = await _context.Usuarios.AsNoTracking().ToListAsync();
             return View(usuarios);
         }
 
+        // Solo la tabla para refrescar por AJAX
+        [HttpGet]
+        public async Task<IActionResult> Table()
+        {
+            var usuarios = await _context.Usuarios.AsNoTracking().ToListAsync();
+            return PartialView("_Table", usuarios);
+        }
+
+        // GET: Create (partial para modal)
+        [HttpGet]
         public IActionResult Create()
         {
             return PartialView("_CreateEdit", new Usuario());
         }
 
+        // POST: Create (JSON si ok, partial si hay errores)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Usuario usuario, string password)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+                return PartialView("_CreateEdit", usuario);
+
+            if (string.IsNullOrWhiteSpace(password))
             {
-                usuario.PasswordHash = _hasher.HashPassword(usuario, password);
-                _context.Add(usuario);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(string.Empty, "La contraseña es obligatoria.");
+                return PartialView("_CreateEdit", usuario);
             }
-            return PartialView("_CreateEdit", usuario);
+
+            var exists = await _context.Usuarios.AnyAsync(u => u.Username == usuario.Username);
+            if (exists)
+            {
+                ModelState.AddModelError(nameof(Usuario.Username), "El username ya existe.");
+                return PartialView("_CreateEdit", usuario);
+            }
+
+            usuario.PasswordHash = _hasher.HashPassword(usuario, password);
+            _context.Add(usuario);
+            await _context.SaveChangesAsync();
+
+            return Json(new { ok = true });
         }
 
+        // GET: Edit (partial para modal)
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
@@ -49,26 +77,39 @@ namespace EvaluacionGRestaurante.Controllers
             return PartialView("_CreateEdit", usuario);
         }
 
+        // POST: Edit (JSON si ok, partial si hay errores)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Usuario usuario, string? password)
         {
             if (id != usuario.UsuarioId) return NotFound();
+
             var dbUser = await _context.Usuarios.FindAsync(id);
             if (dbUser == null) return NotFound();
-            if (ModelState.IsValid)
+
+            if (!ModelState.IsValid)
+                return PartialView("_CreateEdit", usuario);
+
+            // Validación de username duplicado (excluyendo el propio)
+            var exists = await _context.Usuarios
+                .AnyAsync(u => u.Username == usuario.Username && u.UsuarioId != id);
+            if (exists)
             {
-                dbUser.Username = usuario.Username;
-                dbUser.Rol = usuario.Rol;
-                if (!string.IsNullOrWhiteSpace(password))
-                {
-                    dbUser.PasswordHash = _hasher.HashPassword(dbUser, password);
-                }
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(nameof(Usuario.Username), "El username ya existe.");
+                return PartialView("_CreateEdit", usuario);
             }
-            return PartialView("_CreateEdit", usuario);
+
+            dbUser.Username = usuario.Username;
+            dbUser.Rol = usuario.Rol;
+            if (!string.IsNullOrWhiteSpace(password))
+                dbUser.PasswordHash = _hasher.HashPassword(dbUser, password);
+
+            await _context.SaveChangesAsync();
+            return Json(new { ok = true });
         }
 
+        // GET: Delete (partial para modal)
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
@@ -76,7 +117,9 @@ namespace EvaluacionGRestaurante.Controllers
             return PartialView("_Delete", usuario);
         }
 
+        // POST: Delete (JSON)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
@@ -85,7 +128,7 @@ namespace EvaluacionGRestaurante.Controllers
                 _context.Usuarios.Remove(usuario);
                 await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(Index));
+            return Json(new { ok = true });
         }
     }
 }

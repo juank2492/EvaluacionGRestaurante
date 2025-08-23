@@ -1,0 +1,24 @@
+﻿@model IEnumerable<EvaluacionGRestaurante.Models.Usuario>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Rol</th>
+            <th style="width:180px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Username</td>
+                <td>@item.Rol</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary me-1" onclick="edit(@item.UsuarioId)">Editar</button>
+                    <button class="btn btn-sm btn-danger" onclick="del(@item.UsuarioId)">Eliminar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

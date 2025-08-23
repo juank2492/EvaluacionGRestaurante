@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace EvaluacionGRestaurante.Models
@@ -13,7 +14,7 @@ namespace EvaluacionGRestaurante.Models
         [StringLength(500)]
         public string? Descripcion { get; set; }
 
-        [Range(0, double.MaxValue)]
+        [Precision(10, 2)]
         public decimal Precio { get; set; }
 
         public bool Disponible { get; set; } = true;

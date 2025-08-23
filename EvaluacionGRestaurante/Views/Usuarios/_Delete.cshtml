@@ -1,6 +1,13 @@
 @model EvaluacionGRestaurante.Models.Usuario
+
 <form asp-action="DeleteConfirmed" method="post">
+    @Html.AntiForgeryToken()
     <input type="hidden" asp-for="UsuarioId" />
-    <p>¿Eliminar usuario <strong>@Model.Username</strong>?</p>
-    <button type="submit" class="btn btn-danger">Eliminar</button>
+
+    <p>¿Eliminar el usuario <strong>@Model.Username</strong>?</p>
+
+    <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-danger">Eliminar</button>
+    </div>
 </form>

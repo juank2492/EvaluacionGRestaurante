@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace EvaluacionGRestaurante.Models
@@ -16,7 +17,7 @@ namespace EvaluacionGRestaurante.Models
         [Required, StringLength(120)]
         public string NombreMenu { get; set; } = string.Empty;
 
-        [Range(0, double.MaxValue)]
+        [Precision(10, 2)]
         public decimal PrecioUnit { get; set; }
 
         [Range(1, int.MaxValue)]
