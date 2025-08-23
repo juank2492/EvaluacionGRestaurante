@@ -1,0 +1,59 @@
+@model IEnumerable<EvaluacionGRestaurante.Models.Cliente>
+@{
+    ViewData["Title"] = "Clientes";
+}
+<div class="d-flex justify-content-between mb-2">
+    <h2>Clientes</h2>
+    <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.Apellido</td>
+                <td>@item.Email</td>
+                <td>@item.Telefono</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" onclick="edit(@item.ClienteId)">Editar</button>
+                    <button class="btn btn-sm btn-danger" onclick="del(@item.ClienteId)">Eliminar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#btnAdd').click(function(){
+        $('#modalBody').load('/Clientes/Create');
+    });
+    function edit(id){
+        $('#modalBody').load('/Clientes/Edit/' + id);
+        var modal=new bootstrap.Modal(document.getElementById('formModal'));
+        modal.show();
+    }
+    function del(id){
+        $('#modalBody').load('/Clientes/Delete/' + id);
+        var modal=new bootstrap.Modal(document.getElementById('formModal'));
+        modal.show();
+    }
+</script>
+}

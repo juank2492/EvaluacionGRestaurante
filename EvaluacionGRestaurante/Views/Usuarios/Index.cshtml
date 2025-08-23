@@ -1,0 +1,55 @@
+@model IEnumerable<EvaluacionGRestaurante.Models.Usuario>
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="d-flex justify-content-between mb-2">
+    <h2>Usuarios</h2>
+    <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Username</td>
+                <td>@item.Rol</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" onclick="edit(@item.UsuarioId)">Editar</button>
+                    <button class="btn btn-sm btn-danger" onclick="del(@item.UsuarioId)">Eliminar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#btnAdd').click(function(){
+        $('#modalBody').load('/Usuarios/Create');
+    });
+    function edit(id){
+        $('#modalBody').load('/Usuarios/Edit/' + id);
+        var modal=new bootstrap.Modal(document.getElementById('formModal'));
+        modal.show();
+    }
+    function del(id){
+        $('#modalBody').load('/Usuarios/Delete/' + id);
+        var modal=new bootstrap.Modal(document.getElementById('formModal'));
+        modal.show();
+    }
+</script>
+}

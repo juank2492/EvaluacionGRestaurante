@@ -1,0 +1,6 @@
+@model EvaluacionGRestaurante.Models.Cliente
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="ClienteId" />
+    <p>¿Eliminar cliente <strong>@Model.Nombre @Model.Apellido</strong>?</p>
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+</form>

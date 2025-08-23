@@ -1,0 +1,8 @@
+@model EvaluacionGRestaurante.Models.Usuario
+<form asp-action="@(Model.UsuarioId==0?"Create":"Edit")" method="post">
+    @if(Model.UsuarioId!=0){<input type="hidden" asp-for="UsuarioId" />}
+    <div class="mb-3"><label class="form-label">Username</label><input asp-for="Username" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Rol</label><select asp-for="Rol" class="form-select"><option>Admin</option><option>Caja</option></select></div>
+    <div class="mb-3"><label class="form-label">Contraseña</label><input type="password" name="password" class="form-control" /></div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
