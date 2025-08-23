@@ -2,87 +2,110 @@
 @{
     var clientes = ViewBag.Clientes as List<EvaluacionGRestaurante.Models.Cliente>;
     var menus = ViewBag.Menus as List<EvaluacionGRestaurante.Models.Menu>;
+    var esEdicion = Model.OrdenId != 0;
 }
-<form asp-action="@(Model.OrdenId==0?"Create":"Edit")" method="post" id="orderForm">
-    @if(Model.OrdenId!=0){<input type="hidden" asp-for="OrdenId" />}
-    <div class="mb-3">
-        <label class="form-label">Cliente</label>
-        <select asp-for="ClienteId" class="form-select">
-            <option value="">--</option>
-            @foreach (var c in clientes){<option value="@c.ClienteId">@c.Nombre @c.Apellido</option>}
-        </select>
+<div class="modal-card">
+    <div class="modal-head">
+        <h3 class="modal-title">@((esEdicion ? $"Editar orden #{Model.OrdenId}" : "Nueva orden"))</h3>
+        <p class="modal-sub">Selecciona cliente, estado, agrega ítems y guarda</p>
     </div>
-    <div class="mb-3">
-        <label class="form-label">Estado</label>
-        <select asp-for="Estado" class="form-select">
-            <option>Abierta</option>
-            <option>Pagada</option>
-            <option>Cancelada</option>
-        </select>
-    </div>
-    <div class="mb-3"><label class="form-label">Notas</label><textarea asp-for="Notas" class="form-control"></textarea></div>
-    <h5>Ítems</h5>
-    <table class="table" id="itemsTable">
-        <thead><tr><th>Menú</th><th>Cantidad</th><th></th></tr></thead>
-        <tbody>
-            @for (int i = 0; i < Model.Items.Count; i++) {
-            var item = Model.Items.ElementAt(i);
+
+    <div class="modal-body-modern">
+        <form asp-action="@(esEdicion ? "Edit" : "Create")"
+              asp-route-id="@(Model.OrdenId)"
+              method="post" id="orderForm">
+            @Html.AntiForgeryToken()
+            @if (esEdicion)
+            {
+                <input type="hidden" asp-for="OrdenId" />
+            }
+
+            <div class="form-grid two-cols">
+                <div class="form-group">
+                    <label class="form-label">Cliente</label>
+                    <select asp-for="ClienteId" class="form-select">
+                        <option value="">--</option>
+                        @foreach (var c in clientes)
+                        {
+                            <option value="@c.ClienteId" selected="@(Model.ClienteId == c.ClienteId)">
+                                @c.Nombre @c.Apellido
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select asp-for="Estado" class="form-select">
+                        <option selected="@(Model.Estado=="Abierta")">Abierta</option>
+                        <option selected="@(Model.Estado=="Pagada")">Pagada</option>
+                        <option selected="@(Model.Estado=="Cancelada")">Cancelada</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Notas</label>
+                <textarea asp-for="Notas" class="form-control" rows="2" placeholder="Observaciones…"></textarea>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <h5 class="mt-2">Ítems</h5>
+            <table class="table-modern-sm" id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>Menú</th>
+                        <th style="width:140px;">Cantidad</th>
+                        <th style="width:60px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        for (int i = 0; i < Model.Items.Count; i++)
+                        {
+                            var item = Model.Items.ElementAt(i);
+                            <tr>
+                                <td>
+                                    <select class="form-select menu-select">
+                                        @foreach (var m in menus)
+                                        {
+                                            <option value="@m.MenuId" selected="@(m.MenuId == item.MenuId)">
+                                                @m.Nombre (@m.Precio.ToString("F2"))
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input type="number" class="form-control qty-input" value="@item.Cantidad" min="1" /></td>
+                                <td><button type="button" class="btn btn-danger-soft btn-sm remove-item" aria-label="Eliminar ítem">X</button></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+
+            <div class="form-actions" style="justify-content:space-between;">
+                <button type="button" id="addItem" class="btn btn-ghost">+ Agregar ítem</button>
+                <div>
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </div>
+        </form>
+
+        <template id="rowTemplate">
             <tr>
                 <td>
                     <select class="form-select menu-select">
-                        @foreach (var m in menus) {
-                            var selected = m.MenuId == item.MenuId ? "selected" : "";
-                                <option value="@m.MenuId" selected="@(m.MenuId == item.MenuId)">
-                                    @m.Nombre (@m.Precio)
-                                </option>
+                        @foreach (var m in menus)
+                        {
+                            <option value="@m.MenuId">@m.Nombre (@m.Precio.ToString("F2"))</option>
                         }
                     </select>
                 </td>
-                <td>
-                    <input type="number" class="form-control qty-input" value="@item.Cantidad" />
-                </td>
-                <td>
-                    <button type="button" class="btn btn-danger btn-sm remove-item">X</button>
-                </td>
+                <td><input type="number" class="form-control qty-input" value="1" min="1" /></td>
+                <td><button type="button" class="btn btn-danger-soft btn-sm remove-item" aria-label="Eliminar ítem">X</button></td>
             </tr>
-        }
-}
-        </tbody>
-    </table>
-    <button type="button" id="addItem" class="btn btn-secondary mb-3">Agregar ítem</button>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-</form>
-
-<template id="rowTemplate">
-    <tr>
-        <td>
-            <select class="form-select menu-select">
-                @foreach(var m in menus){<option value="@m.MenuId">@m.Nombre (@m.Precio)</option>}
-            </select>
-        </td>
-        <td><input type="number" class="form-control qty-input" value="1" /></td>
-        <td><button type="button" class="btn btn-danger btn-sm remove-item">X</button></td>
-    </tr>
-</template>
-
-@section Scripts {
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    $('#addItem').click(function(){
-        var tmpl = $('#rowTemplate').html();
-        $('#itemsTable tbody').append(tmpl);
-    });
-    $(document).on('click','.remove-item',function(){
-        $(this).closest('tr').remove();
-    });
-    $('#orderForm').submit(function(){
-        $('#orderForm input[name=menuId], #orderForm input[name=cantidad]').remove();
-        $('#itemsTable tbody tr').each(function(){
-            var menuId = $(this).find('select.menu-select').val();
-            var qty = $(this).find('input.qty-input').val();
-            $('<input>').attr({type:'hidden',name:'menuId',value:menuId}).appendTo('#orderForm');
-            $('<input>').attr({type:'hidden',name:'cantidad',value:qty}).appendTo('#orderForm');
-        });
-    });
-</script>
-}
+        </template>
+    </div>
+</div>

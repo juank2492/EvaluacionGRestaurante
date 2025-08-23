@@ -10,33 +10,32 @@ namespace EvaluacionGRestaurante.Controllers
     public class ClientesController : Controller
     {
         private readonly AppDbContext _context;
-
-        public ClientesController(AppDbContext context)
-        {
-            _context = context;
-        }
+        public ClientesController(AppDbContext context) => _context = context;
 
         public async Task<IActionResult> Index()
         {
-            var clientes = await _context.Clientes.ToListAsync();
+            var clientes = await _context.Clientes.AsNoTracking().ToListAsync();
             return View(clientes);
         }
 
-        public IActionResult Create()
+        // Helpers para devolver la tabla actualizada
+        private async Task<PartialViewResult> TablePartialAsync()
         {
-            return PartialView("_CreateEdit", new Cliente());
+            var clientes = await _context.Clientes.AsNoTracking().ToListAsync();
+            return PartialView("_Table", clientes);
         }
 
+        public IActionResult Create() => PartialView("_CreateEdit", new Cliente());
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Cliente cliente)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(cliente);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return PartialView("_CreateEdit", cliente);
+            if (!ModelState.IsValid) return PartialView("_CreateEdit", cliente);
+
+            _context.Add(cliente);
+            await _context.SaveChangesAsync();
+            return await TablePartialAsync();
         }
 
         public async Task<IActionResult> Edit(int id)
@@ -47,16 +46,15 @@ namespace EvaluacionGRestaurante.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Cliente cliente)
         {
             if (id != cliente.ClienteId) return NotFound();
-            if (ModelState.IsValid)
-            {
-                _context.Update(cliente);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return PartialView("_CreateEdit", cliente);
+            if (!ModelState.IsValid) return PartialView("_CreateEdit", cliente);
+
+            _context.Update(cliente);
+            await _context.SaveChangesAsync();
+            return await TablePartialAsync();
         }
 
         public async Task<IActionResult> Delete(int id)
@@ -67,15 +65,17 @@ namespace EvaluacionGRestaurante.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int ClienteId)
         {
-            var cliente = await _context.Clientes.FindAsync(id);
+            // FIX: El parámetro ahora coincide con el campo oculto del form.
+            var cliente = await _context.Clientes.FindAsync(ClienteId);
             if (cliente != null)
             {
                 _context.Clientes.Remove(cliente);
                 await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(Index));
+            return await TablePartialAsync();
         }
     }
 }

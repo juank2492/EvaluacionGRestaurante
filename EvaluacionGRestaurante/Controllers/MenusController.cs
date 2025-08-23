@@ -10,33 +10,31 @@ namespace EvaluacionGRestaurante.Controllers
     public class MenusController : Controller
     {
         private readonly AppDbContext _context;
-
-        public MenusController(AppDbContext context)
-        {
-            _context = context;
-        }
+        public MenusController(AppDbContext context) { _context = context; }
 
         public async Task<IActionResult> Index()
         {
-            var menus = await _context.Menus.ToListAsync();
+            var menus = await _context.Menus.AsNoTracking().ToListAsync();
             return View(menus);
         }
 
-        public IActionResult Create()
+        private async Task<PartialViewResult> TablePartialAsync()
         {
-            return PartialView("_CreateEdit", new Menu());
+            var menus = await _context.Menus.AsNoTracking().ToListAsync();
+            return PartialView("_Table", menus);
         }
 
+        public IActionResult Create() => PartialView("_CreateEdit", new Menu());
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Menu menu)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(menu);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return PartialView("_CreateEdit", menu);
+            if (!ModelState.IsValid) return PartialView("_CreateEdit", menu);
+
+            _context.Add(menu);
+            await _context.SaveChangesAsync();
+            return await TablePartialAsync();
         }
 
         public async Task<IActionResult> Edit(int id)
@@ -47,16 +45,15 @@ namespace EvaluacionGRestaurante.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Menu menu)
         {
             if (id != menu.MenuId) return NotFound();
-            if (ModelState.IsValid)
-            {
-                _context.Update(menu);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return PartialView("_CreateEdit", menu);
+            if (!ModelState.IsValid) return PartialView("_CreateEdit", menu);
+
+            _context.Update(menu);
+            await _context.SaveChangesAsync();
+            return await TablePartialAsync();
         }
 
         public async Task<IActionResult> Delete(int id)
@@ -67,15 +64,16 @@ namespace EvaluacionGRestaurante.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int MenuId)
         {
-            var menu = await _context.Menus.FindAsync(id);
+            var menu = await _context.Menus.FindAsync(MenuId);
             if (menu != null)
             {
                 _context.Menus.Remove(menu);
                 await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(Index));
+            return await TablePartialAsync();
         }
     }
 }

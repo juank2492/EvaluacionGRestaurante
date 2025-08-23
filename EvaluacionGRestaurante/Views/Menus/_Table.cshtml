@@ -1,0 +1,35 @@
+﻿@model IEnumerable<EvaluacionGRestaurante.Models.Menu>
+
+@functions {
+    string DisponibleClase(bool ok) => ok ? "badge badge-success" : "badge badge-danger";
+    string DisponibleTexto(bool ok) => ok ? "Sí" : "No";
+}
+
+<table class="table-modern">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th class="text-end">Precio</th>
+            <th>Disponible</th>
+            <th style="width:220px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.Descripcion</td>
+                <td class="text-end">@item.Precio.ToString("F2")</td>
+                <td><span class="@DisponibleClase(item.Disponible)">@DisponibleTexto(item.Disponible)</span></td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-ghost btn-sm" onclick="edit(@item.MenuId)">Editar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="del(@item.MenuId)">Eliminar</button>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

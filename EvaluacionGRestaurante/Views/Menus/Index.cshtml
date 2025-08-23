@@ -1,36 +1,24 @@
 @model IEnumerable<EvaluacionGRestaurante.Models.Menu>
 @{
-    ViewData["Title"] = "Menus";
+    ViewData["Title"] = "Menús";
 }
-<div class="d-flex justify-content-between mb-2">
-    <h2>Menus</h2>
-    <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
-</div>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Precio</th>
-            <th>Disponible</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Nombre</td>
-                <td>@item.Precio.ToString("F2")</td>
-                <td>@(item.Disponible ? "Sí" : "No")</td>
-                <td>
-                    <button class="btn btn-sm btn-secondary" onclick="edit(@item.MenuId)">Editar</button>
-                    <button class="btn btn-sm btn-danger" onclick="del(@item.MenuId)">Eliminar</button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
 
+<div class="page-wrap">
+    <div class="page-head">
+        <h2 class="page-title">Menús</h2>
+        <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div id="tableContainer">
+                @Html.Partial("_Table", Model)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -40,20 +28,40 @@
 </div>
 
 @section Scripts {
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    $('#btnAdd').click(function(){
-        $('#modalBody').load('/Menus/Create');
-    });
-    function edit(id){
-        $('#modalBody').load('/Menus/Edit/' + id);
-        var modal = new bootstrap.Modal(document.getElementById('formModal'));
-        modal.show();
-    }
-    function del(id){
-        $('#modalBody').load('/Menus/Delete/' + id);
-        var modal = new bootstrap.Modal(document.getElementById('formModal'));
-        modal.show();
-    }
-</script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const modalEl = document.getElementById('formModal');
+        const modal   = new bootstrap.Modal(modalEl);
+
+        $('#btnAdd').click(function(){
+            $('#modalBody').load('/Menus/Create', function(){ modal.show(); });
+        });
+
+        function edit(id){
+            $('#modalBody').load('/Menus/Edit/' + id, function(){ modal.show(); });
+        }
+        function del(id){
+            $('#modalBody').load('/Menus/Delete/' + id, function(){ modal.show(); });
+        }
+
+        // Envío AJAX de formularios del modal
+        $(document).on('submit', '#modalBody form', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+            $.ajax({
+                url: $form.attr('action'),
+                type: $form.attr('method') || 'POST',
+                data: $form.serialize(),
+                success: function (html) {
+                    if ($(html).find('table').length || $(html).is('table')) {
+                        $('#tableContainer').html(html);
+                        modal.hide();
+                    } else {
+                        $('#modalBody').html(html);
+                    }
+                },
+                error: function () { alert('Ocurrió un error.'); }
+            });
+        });
+    </script>
 }

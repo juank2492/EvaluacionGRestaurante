@@ -1,0 +1,30 @@
+﻿@model IEnumerable<EvaluacionGRestaurante.Models.Cliente>
+
+<table class="table-modern">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th style="width:220px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.Apellido</td>
+                <td>@item.Email</td>
+                <td>@item.Telefono</td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-ghost btn-sm" onclick="edit(@item.ClienteId)">Editar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="del(@item.ClienteId)">Eliminar</button>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

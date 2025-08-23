@@ -1,6 +1,20 @@
 @model EvaluacionGRestaurante.Models.Menu
-<form asp-action="DeleteConfirmed" method="post">
-    <input type="hidden" asp-for="MenuId" />
-    <p>¿Desea eliminar el menú <strong>@Model.Nombre</strong>?</p>
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-</form>
+<div class="modal-card">
+    <div class="modal-head">
+        <h3 class="modal-title">Eliminar menú</h3>
+        <p class="modal-sub">Esta acción no se puede deshacer</p>
+    </div>
+
+    <div class="modal-body-modern">
+        <form asp-action="DeleteConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="MenuId" value="@Model.MenuId" />
+            <p>¿Desea eliminar el menú <strong>@Model.Nombre</strong>?</p>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>

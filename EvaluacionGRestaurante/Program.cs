@@ -13,6 +13,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;              
+        options.Cookie.HttpOnly = true;                         
+        options.SlidingExpiration = true;
     });
 
 builder.Services.AddAuthorization();

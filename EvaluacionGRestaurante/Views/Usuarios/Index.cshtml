@@ -3,18 +3,22 @@
     ViewData["Title"] = "Usuarios";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="m-0">Usuarios</h2>
-    <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">
-        Agregar nuevo
-    </button>
+<div class="page-wrap">
+    <div class="page-head">
+        <h2 class="page-title">Usuarios</h2>
+        <button id="btnAdd" class="btn btn-primary">Agregar nuevo</button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div id="tablaUsuarios">
+                @await Html.PartialAsync("_Table", Model)
+            </div>
+        </div>
+    </div>
 </div>
 
-<div id="tablaUsuarios">
-    @await Html.PartialAsync("_Table", Model)
-</div>
-
-<!-- Modal -->
+<!-- Modal único reutilizable -->
 <div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -24,24 +28,28 @@
 </div>
 
 @section Scripts {
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        // Abrir Create en modal
+        const modalEl = document.getElementById('formModal');
+
+        // Abrir Create en modal (AJAX)
         $('#btnAdd').on('click', function () {
             $('#modalBody').load('/Usuarios/Create', function () {
-                new bootstrap.Modal(document.getElementById('formModal')).show();
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
             });
         });
 
-        // Abrir Edit / Delete
-        function edit(id){
+        // Exponer funciones para la tabla
+        window.edit = function (id) {
             $('#modalBody').load('/Usuarios/Edit/' + id, function () {
-                new bootstrap.Modal(document.getElementById('formModal')).show();
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
             });
         }
-        function del(id){
+        window.del = function (id) {
             $('#modalBody').load('/Usuarios/Delete/' + id, function () {
-                new bootstrap.Modal(document.getElementById('formModal')).show();
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
             });
         }
 
@@ -54,25 +62,34 @@
                 url: $form.attr('action'),
                 type: $form.attr('method') || 'post',
                 data: $form.serialize(),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 success: function (resp) {
-                    // Si es JSON ok:true → cerrar modal y refrescar tabla
+                    // Si la acción devolvió JSON { ok: true }, refrescar tabla
                     if (typeof resp === 'object' && resp.ok) {
-                        const modalEl = document.getElementById('formModal');
-                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
                         modal.hide();
-
-                        $('#tablaUsuarios').load('/Usuarios/Table', function(){
-                            
-                        });
+                        $('#tablaUsuarios').load('/Usuarios/Table');
                     } else {
-                        // Si vuelve HTML (partial con validación), reinyectar
+                        // Si devolvió HTML (partial con validaciones), reinyectar
                         $('#modalBody').html(resp);
                     }
                 },
-                error: function () {
-                    alert('Ocurrió un error al procesar la solicitud.');
+                error: function (xhr) {
+                    if (xhr.status === 401) {
+                        window.location = '/Account/Login';
+                    } else {
+                        alert('Ocurrió un error al procesar la solicitud.');
+                    }
                 }
             });
+        });
+
+        // Limpieza al cerrar modal
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            $('#modalBody').empty();
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('padding-right');
         });
     </script>
 }

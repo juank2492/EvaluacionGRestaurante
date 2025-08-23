@@ -179,7 +179,7 @@ namespace EvaluacionGRestaurante.Migrations
                         new
                         {
                             UsuarioId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEMbN8fAruMWMTIQ9AzNmQGTMr6RwTnrGFYA/EldCUlhEYlz1HotoSxkvNqHXWcvdTg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECHlaaqFBOwP10/AL5FfzFHp5fWwUYAJnV7AiQR6VzElFcXxvX4m81U0ccVlhY48Nw==",
                             Rol = "Admin",
                             Username = "admin"
                         });

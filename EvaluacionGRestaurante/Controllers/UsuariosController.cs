@@ -45,6 +45,7 @@ namespace EvaluacionGRestaurante.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Usuario usuario, string password)
         {
+            ModelState.Remove(nameof(Usuario.PasswordHash));
             if (!ModelState.IsValid)
                 return PartialView("_CreateEdit", usuario);
 
@@ -80,11 +81,10 @@ namespace EvaluacionGRestaurante.Controllers
         // POST: Edit (JSON si ok, partial si hay errores)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Usuario usuario, string? password)
+        public async Task<IActionResult> Edit(Usuario usuario, string? password)
         {
-            if (id != usuario.UsuarioId) return NotFound();
-
-            var dbUser = await _context.Usuarios.FindAsync(id);
+            ModelState.Remove(nameof(Usuario.PasswordHash));
+            var dbUser = await _context.Usuarios.FindAsync(usuario.UsuarioId);
             if (dbUser == null) return NotFound();
 
             if (!ModelState.IsValid)
@@ -92,7 +92,7 @@ namespace EvaluacionGRestaurante.Controllers
 
             // Validación de username duplicado (excluyendo el propio)
             var exists = await _context.Usuarios
-                .AnyAsync(u => u.Username == usuario.Username && u.UsuarioId != id);
+                .AnyAsync(u => u.Username == usuario.Username && u.UsuarioId != usuario.UsuarioId);
             if (exists)
             {
                 ModelState.AddModelError(nameof(Usuario.Username), "El username ya existe.");
@@ -107,6 +107,7 @@ namespace EvaluacionGRestaurante.Controllers
             await _context.SaveChangesAsync();
             return Json(new { ok = true });
         }
+
 
         // GET: Delete (partial para modal)
         [HttpGet]

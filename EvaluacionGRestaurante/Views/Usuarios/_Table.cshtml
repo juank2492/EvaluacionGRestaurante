@@ -1,11 +1,11 @@
 ﻿@model IEnumerable<EvaluacionGRestaurante.Models.Usuario>
 
-<table class="table table-striped align-middle">
+<table class="table-modern">
     <thead>
         <tr>
             <th>Username</th>
             <th>Rol</th>
-            <th style="width:180px;">Acciones</th>
+            <th style="width:220px;">Acciones</th>
         </tr>
     </thead>
     <tbody>
@@ -13,10 +13,17 @@
         {
             <tr>
                 <td>@item.Username</td>
-                <td>@item.Rol</td>
                 <td>
-                    <button class="btn btn-sm btn-secondary me-1" onclick="edit(@item.UsuarioId)">Editar</button>
-                    <button class="btn btn-sm btn-danger" onclick="del(@item.UsuarioId)">Eliminar</button>
+                    @* Si quieres badges por rol, descomenta:
+                <span class="badge @(item.Rol=="Admin"?"badge-success":"badge-warning")">@item.Rol</span>
+                *@
+                    @item.Rol
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-ghost btn-sm" onclick="edit(@item.UsuarioId)">Editar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="del(@item.UsuarioId)">Eliminar</button>
+                    </div>
                 </td>
             </tr>
         }

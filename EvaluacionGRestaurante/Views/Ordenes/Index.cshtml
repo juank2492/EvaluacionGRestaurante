@@ -2,34 +2,23 @@
 @{
     ViewData["Title"] = "Órdenes";
 }
-<div class="d-flex justify-content-between mb-2">
-    <h2>Órdenes</h2>
-    <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
+
+<div class="page-wrap">
+    <div class="page-head">
+        <h2 class="page-title">Órdenes</h2>
+        <button id="btnAdd" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal">Agregar nuevo</button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div id="tableContainer">
+                @Html.Partial("_Table", Model)
+            </div>
+        </div>
+    </div>
 </div>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Cliente</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.OrdenId</td>
-                <td>@item.Cliente?.Nombre @item.Cliente?.Apellido</td>
-                <td>@item.Estado</td>
-                <td>
-                    <button class="btn btn-sm btn-secondary" onclick="edit(@item.OrdenId)">Editar</button>
-                    <button class="btn btn-sm btn-danger" onclick="del(@item.OrdenId)">Eliminar</button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+
+<!-- Modal para Create/Edit/Delete -->
 <div class="modal fade" id="formModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -37,21 +26,82 @@
         </div>
     </div>
 </div>
+
 @section Scripts {
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    $('#btnAdd').click(function(){
-        $('#modalBody').load('/Ordenes/Create');
-    });
-    function edit(id){
-        $('#modalBody').load('/Ordenes/Edit/' + id);
-        var modal=new bootstrap.Modal(document.getElementById('formModal'));
-        modal.show();
-    }
-    function del(id){
-        $('#modalBody').load('/Ordenes/Delete/' + id);
-        var modal=new bootstrap.Modal(document.getElementById('formModal'));
-        modal.show();
-    }
-</script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        const modalEl = document.getElementById('formModal');
+        const modal   = new bootstrap.Modal(modalEl);
+
+        // Abrir modal de creación
+        $('#btnAdd').on('click', function(){
+            $('#modalBody').load('/Ordenes/Create', function(){ modal.show(); });
+        });
+
+        // Funciones globales para acciones de fila
+        function edit(id){
+            $('#modalBody').load('/Ordenes/Edit/' + id, function(){ modal.show(); });
+        }
+        function del(id){
+            $('#modalBody').load('/Ordenes/Delete/' + id, function(){ modal.show(); });
+        }
+        function invoice(id){
+            window.open('/Ordenes/Factura/' + id, '_blank');
+        }
+
+        // Delegación: agregar ítem (contenido cargado por AJAX)
+        $(document).on('click', '#modalBody #addItem', function(){
+            const tmpl = document.querySelector('#modalBody #rowTemplate');
+            if (!tmpl) return;
+            const clone = tmpl.content.cloneNode(true);
+            const tbody = document.querySelector('#modalBody #itemsTable tbody');
+            if (tbody) tbody.appendChild(clone);
+        });
+
+        // Delegación: eliminar ítem
+        $(document).on('click', '#modalBody .remove-item', function(){
+            $(this).closest('tr').remove();
+        });
+
+        // Construir inputs ocultos con los items seleccionados
+        function buildOrderHiddenInputs($form){
+            $form.find('input[name=menuId], input[name=cantidad]').remove();
+            $('#modalBody #itemsTable tbody tr').each(function(){
+                const menuId = $(this).find('select.menu-select').val();
+                const qty    = $(this).find('input.qty-input').val();
+                if(menuId && qty && parseInt(qty) > 0){
+                    $('<input>').attr({type:'hidden', name:'menuId', value:menuId}).appendTo($form);
+                    $('<input>').attr({type:'hidden', name:'cantidad', value:qty}).appendTo($form);
+                }
+            });
+        }
+
+        // Envío AJAX para cualquier form que esté dentro del modal
+        $(document).on('submit', '#modalBody form', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+
+            // Si es el formulario de Órdenes, serializar items
+            if ($form.attr('id') === 'orderForm') {
+                buildOrderHiddenInputs($form);
+            }
+
+            $.ajax({
+                url: $form.attr('action'),
+                type: $form.attr('method') || 'POST',
+                data: $form.serialize(),
+                success: function (html) {
+                    // Si recibimos una tabla (parcial), refrescamos la grilla y cerramos modal
+                    if ($(html).find('table').length || $(html).is('table')) {
+                        $('#tableContainer').html(html);
+                        modal.hide();
+                    } else {
+                        // Si recibimos de nuevo el form (con validaciones), lo mostramos
+                        $('#modalBody').html(html);
+                    }
+                },
+                error: function () { alert('Ocurrió un error.'); }
+            });
+        });
+    </script>
 }

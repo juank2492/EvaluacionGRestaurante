@@ -1,0 +1,44 @@
+﻿@model IEnumerable<EvaluacionGRestaurante.Models.Orden>
+
+@functions {
+    string EstadoClase(string estado) => estado switch
+    {
+        "Pagada" => "badge badge-success",
+        "Cancelada" => "badge badge-danger",
+        _ => "badge badge-warning"
+    };
+}
+
+<table class="table-modern">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Estado</th>
+            <th class="text-end">Total</th>
+            <th style="width:240px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var total = (item.Items != null && item.Items.Any())
+            ? item.Items.Sum(i => i.PrecioUnit * i.Cantidad)
+            : 0m;
+
+            <tr>
+                <td>#@item.OrdenId</td>
+                <td>@(item.Cliente != null ? (item.Cliente.Nombre + " " + item.Cliente.Apellido) : "-")</td>
+                <td><span class="@EstadoClase(item.Estado)">@item.Estado</span></td>
+                <td class="text-end">@total.ToString("F2")</td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-ghost" onclick="invoice(@item.OrdenId)">Factura</button>
+                        <button class="btn btn-ghost" onclick="edit(@item.OrdenId)">Editar</button>
+                        <button class="btn btn-ghost" onclick="del(@item.OrdenId)">Eliminar</button>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

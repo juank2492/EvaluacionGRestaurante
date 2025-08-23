@@ -1,6 +1,20 @@
 @model EvaluacionGRestaurante.Models.Orden
-<form asp-action="DeleteConfirmed" method="post">
-    <input type="hidden" asp-for="OrdenId" />
-    <p>¿Eliminar orden #@Model.OrdenId?</p>
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-</form>
+<div class="modal-card">
+    <div class="modal-head">
+        <h3 class="modal-title">Eliminar orden</h3>
+        <p class="modal-sub">Esta acción no se puede deshacer</p>
+    </div>
+
+    <div class="modal-body-modern">
+        <form asp-action="DeleteConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="OrdenId" value="@Model.OrdenId" />
+            <p>¿Eliminar la orden <strong>#@Model.OrdenId</strong>?</p>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
