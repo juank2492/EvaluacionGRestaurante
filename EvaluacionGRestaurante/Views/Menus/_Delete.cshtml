@@ -1,0 +1,6 @@
+@model EvaluacionGRestaurante.Models.Menu
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="MenuId" />
+    <p>¿Desea eliminar el menú <strong>@Model.Nombre</strong>?</p>
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+</form>

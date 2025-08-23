@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Diagnostics;
 using EvaluacionGRestaurante.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EvaluacionGRestaurante.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
